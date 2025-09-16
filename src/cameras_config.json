@@ -1,0 +1,22 @@
+{
+    "cameras": {
+        "cam1": {
+            "rtsp_url": "rtsp://Localhost:18554/mystream",
+            "region_points": [[100, 200], [1180, 200], [1180, 500], [100, 500]],
+            "allowed_classes": ["person", "car"],
+            "camera_id": 1
+        },
+        "cam2": {
+            "rtsp_url": "rtsp://Localhost:18554/mystream",
+            "region_points": [[100, 200], [1180, 200], [1180, 500], [100, 500]],
+            "allowed_classes": ["person", "car"],
+            "camera_id": 2
+        },
+        "cam3": {
+            "rtsp_url": "rtsp://Localhost:18554/mystream",
+            "region_points": [[100, 200], [1180, 200], [1180, 500], [100, 500]],
+            "allowed_classes": ["person", "car"],
+            "camera_id": 3
+        }
+    }
+}

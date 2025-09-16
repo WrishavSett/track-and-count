@@ -1,4 +1,5 @@
 import os
+import sys
 import cv2
 import time
 import json
@@ -7,19 +8,44 @@ import requests
 from datetime import datetime, timedelta
 from src.ObjectCount import ObjectCounter
 
+# class VideoProcessor:
+#     def __init__(self):
+#         self.config = {
+#             "camera": "PaintCam-process",
+#             "camera_id": int("001"),
+#             "region_points": [(100, 200), (1180, 200), (1180, 500), (100, 500)],
+#             "url": "http://localhost:8000/ai/getcampayload",
+#             "logdir": "./logs/",
+#             "processed_logdir": "./processed_logs/",
+#             "videodir": "./videos/",
+#             "model_path": "./models/yolo11n.pt",
+#             # ADDED lines 21 through 22 on 20/08/2025 | Choose specific classes or set to None for all
+#             "allowed_classes": ["person", "car"],
+#         }
+
 class VideoProcessor:
-    def __init__(self):
+    def __init__(self, camera_id):
+        # Load configuration from JSON file
+        with open('cameras_config.json', 'r') as f:
+            all_configs = json.load(f)
+        
+        # Get specific camera config
+        if camera_id not in all_configs['cameras']:
+            raise ValueError(f"Camera {camera_id} not found in configuration")
+            
+        cam_config = all_configs['cameras'][camera_id]
+        
+        # Build dynamic config
         self.config = {
-            "camera": "PaintCam-process",
-            "camera_id": int("001"),
-            "region_points": [(100, 200), (1180, 200), (1180, 500), (100, 500)],
+            "camera": f"PaintCam-process-{camera_id}",
+            "camera_id": cam_config["camera_id"],
+            "region_points": cam_config["region_points"],
             "url": "http://localhost:8000/ai/getcampayload",
-            "logdir": "./logs/",
-            "processed_logdir": "./processed_logs/",
-            "videodir": "./videos/",
+            "logdir": f"./logs/{camera_id}/",
+            "processed_logdir": f"./processed_logs/{camera_id}/",
+            "videodir": f"./videos/{camera_id}/",
             "model_path": "./models/yolo11n.pt",
-            # ADDED lines 21 through 22 on 20/08/2025 | Choose specific classes or set to None for all
-            "allowed_classes": ["person", "car"],
+            "allowed_classes": cam_config["allowed_classes"],
         }
 
         os.makedirs(self.config['logdir'], exist_ok=True)
@@ -224,7 +250,18 @@ class VideoProcessor:
         """Starts scanning for videos to process."""
         self.scan_and_process()
 
+# if __name__ == "__main__":
+#     print("PaintCam-process.py Process Started. Press Ctrl+C to Stop.")
+#     video_processor = VideoProcessor()
+#     video_processor.start()
+
 if __name__ == "__main__":
-    print("PaintCam-process.py Process Started. Press Ctrl+C to Stop.")
-    video_processor = VideoProcessor()
+    if len(sys.argv) != 2:
+        print("Usage: python Cam-process.py <camera_id>")
+        print("Example: python Cam-process.py cam1")
+        sys.exit(1)
+    
+    camera_id = sys.argv[1]
+    print(f"PaintCam-process.py Process Started for {camera_id}. Press Ctrl+C to Stop.")
+    video_processor = VideoProcessor(camera_id)
     video_processor.start()

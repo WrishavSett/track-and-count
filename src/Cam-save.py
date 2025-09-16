@@ -1,5 +1,7 @@
 import os
+import sys
 import time
+import json
 import ffmpeg
 import logging
 import threading
@@ -7,13 +9,33 @@ from datetime import datetime, timedelta
 from queue import Queue
 
 
+# class VideoSaver:
+#     def __init__(self):
+#         self.config = {
+#             "camera": "PaintCam-save",
+#             "logdir": "./logs/",
+#             "videodir": "./videos/",
+#             "rtsp_url": "rtsp://Localhost:18554/mystream"
+#         }
+
 class VideoSaver:
-    def __init__(self):
+    def __init__(self, camera_id):
+        # Load configuration from JSON file
+        with open('cameras_config.json', 'r') as f:
+            all_configs = json.load(f)
+        
+        # Get specific camera config
+        if camera_id not in all_configs['cameras']:
+            raise ValueError(f"Camera {camera_id} not found in configuration")
+        
+        cam_config = all_configs['cameras'][camera_id]
+        
+        # Build dynamic config using camera_id and loaded settings
         self.config = {
-            "camera": "PaintCam-save",
-            "logdir": "./logs/",
-            "videodir": "./videos/",
-            "rtsp_url": "rtsp://Localhost:18554/mystream"
+            "camera": f"PaintCam-save-{camera_id}",
+            "logdir": f"./logs/{camera_id}/",
+            "videodir": f"./videos/{camera_id}/",
+            "rtsp_url": cam_config["rtsp_url"]
         }
 
         os.makedirs(self.config['logdir'], exist_ok=True)
@@ -171,7 +193,18 @@ class VideoSaver:
             self.logger.info("KeyboardInterrupt received. Stopping PaintCam-save.py Process.")
 
 
+# if __name__ == "__main__":
+#     print("PaintCam-save.py Process Started. Press Ctrl+C to Stop.")
+#     video_saver = VideoSaver()
+#     video_saver.start()
+
 if __name__ == "__main__":
-    print("PaintCam-save.py Process Started. Press Ctrl+C to Stop.")
-    video_saver = VideoSaver()
+    if len(sys.argv) != 2:
+        print("Usage: python Cam-save.py <camera_id>")
+        print("Example: python Cam-save.py cam1")
+        sys.exit(1)
+    
+    camera_id = sys.argv[1]
+    print(f"PaintCam-save.py Process Started for {camera_id}. Press Ctrl+C to Stop.")
+    video_saver = VideoSaver(camera_id)
     video_saver.start()
