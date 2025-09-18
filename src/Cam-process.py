@@ -6,7 +6,7 @@ import json
 import logging
 import requests
 from datetime import datetime, timedelta
-from src.ObjectCount import ObjectCounter
+from ObjectCount import ObjectCounter
 
 # class VideoProcessor:
 #     def __init__(self):
@@ -26,7 +26,7 @@ from src.ObjectCount import ObjectCounter
 class VideoProcessor:
     def __init__(self, camera_id):
         # Load configuration from JSON file
-        with open('cameras_config.json', 'r') as f:
+        with open('./src/cameras_config.json', 'r') as f:
             all_configs = json.load(f)
         
         # Get specific camera config

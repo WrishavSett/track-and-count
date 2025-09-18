@@ -21,7 +21,7 @@ from queue import Queue
 class VideoSaver:
     def __init__(self, camera_id):
         # Load configuration from JSON file
-        with open('cameras_config.json', 'r') as f:
+        with open('./src/cameras_config.json', 'r') as f:
             all_configs = json.load(f)
         
         # Get specific camera config
